@@ -1,0 +1,44 @@
+import type { ErrorRequestHandler } from "express";
+import mongoose from "mongoose";
+import { AppError } from "../utils/AppError.js";
+import { sendError } from "../utils/apiResponse.js";
+
+export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  if (err instanceof AppError) {
+    sendError(res, err.statusCode, err.code, err.message, err.details);
+    return;
+  }
+
+  if (err instanceof SyntaxError && "body" in err) {
+    sendError(res, 400, "VALIDATION_ERROR", "Malformed JSON request body", []);
+    return;
+  }
+
+  if (err instanceof mongoose.Error.CastError) {
+    sendError(res, 400, "VALIDATION_ERROR", "Please check the request values", [
+      { field: err.path, message: "Invalid value" },
+    ]);
+    return;
+  }
+
+  if (
+    typeof err === "object" &&
+    err !== null &&
+    "code" in err &&
+    err.code === 11000
+  ) {
+    sendError(
+      res,
+      409,
+      "EMAIL_TAKEN",
+      "A record with that value already exists",
+      [],
+    );
+    return;
+  }
+  sendError(res, 500, "INTERNAL_SERVER_ERROR", "Internal server error", []);
+};

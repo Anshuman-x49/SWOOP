@@ -4,6 +4,8 @@ import morgan from "morgan";
 import env from "../config/env.js";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 import { auth } from "../lib/auth.js";
+import { errorHandler } from "../middleware/error.middleware.js";
+import { notFoundHandler } from "../middleware/notFound.middleware.js";
 
 const app: Application = express();
 
@@ -23,5 +25,8 @@ app.get("/api/me", async (req, res) => {
   if (!session) return res.status(401).json({ error: "Unauthorized" });
   res.json(session.user);
 });
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;
