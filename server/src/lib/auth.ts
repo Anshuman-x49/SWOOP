@@ -5,7 +5,7 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { emailOTP } from "better-auth/plugins";
 import { db } from "../config/db.js";
 import { sendOtpEmail } from "../services/otp.service.js";
-import { userSchema, userUpdateSchema } from "../schemas/user.schema.js";
+import { userSchema } from "../schemas/user.schema.js";
 
 export const auth = betterAuth({
   database: mongodbAdapter(db),
@@ -13,7 +13,7 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user) => {
-          const parsed = userSchema.safeParse(user);
+          const parsed = userSchema.required().safeParse(user);
           if (!parsed.success) {
             throw new APIError("BAD_REQUEST", {
               message: parsed.error.issues[0]?.message ?? "Invalid user data",
@@ -24,7 +24,7 @@ export const auth = betterAuth({
       },
       update: {
         before: async (user) => {
-          const parsed = userUpdateSchema.safeParse(user);
+          const parsed = userSchema.safeParse(user);
           if (!parsed.success) {
             throw new APIError("BAD_REQUEST", {
               message: parsed.error.issues[0]?.message ?? "Invalid user data",
