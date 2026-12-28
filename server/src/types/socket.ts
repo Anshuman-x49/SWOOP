@@ -6,5 +6,15 @@ export interface SocketData {
 }
 
 type NoEvent = Record<string, never>;
-export type AppServer = Server<NoEvent, NoEvent, NoEvent, SocketData>;
-export type AppSocket = Socket<NoEvent, NoEvent, NoEvent, SocketData>;
+
+export type SendAck =
+  | { ok: true; messageId: string; createdAt: string }
+  | { ok: false; code: string };
+
+export interface ClientEvents {
+  "message:send": (payload: unknown, ack?: (res: SendAck) => void) => void;
+}
+
+export type AppServer = Server<ClientEvents, NoEvent, NoEvent, SocketData>;
+
+export type AppSocket = Socket<ClientEvents, NoEvent, NoEvent, SocketData>;
