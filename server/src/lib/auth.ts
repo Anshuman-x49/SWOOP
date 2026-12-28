@@ -4,6 +4,7 @@ import { APIError } from "better-auth/api";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { emailOTP } from "better-auth/plugins";
 import { db } from "../config/db.js";
+import env from "../config/env.js";
 import { sendOtpEmail } from "../services/otp.service.js";
 import { userSchema } from "../schemas/user.schema.js";
 
@@ -12,6 +13,8 @@ import { userSchema } from "../schemas/user.schema.js";
  * It uses the same MongoDB connection and validates user profile writes.
  */
 export const auth = betterAuth({
+  baseURL: env.betterAuthUrl,
+  secret: env.betterAuthSecret,
   database: mongodbAdapter(db),
   databaseHooks: {
     user: {

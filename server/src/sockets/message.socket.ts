@@ -21,7 +21,7 @@ function failure(event: string, error: unknown) {
 }
 
 /**
- * Registers the `message:send` event handler and acknowledgement response.
+ * Registers handlers for message sending, delivery acknowledgements, and reconnect sync.
  */
 export function messageHandler(socket: AppSocket) {
   const userId = socket.data.user.id;

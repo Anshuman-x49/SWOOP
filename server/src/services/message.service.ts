@@ -28,9 +28,12 @@ export function toDto(m: StoredMessage): MessageDto {
  * @param senderId - ID of the authenticated sender.
  * @param input - Validated message payload.
  * @returns The created or previously stored message.
- * @throws {AppError} When the recipient does not exist.
+ * @throws {AppError} When the recipient is the sender or does not exist.
  */
 export async function createMessage(senderId: string, input: SendMessageInput) {
+  if (senderId === input.recipientId) {
+    throw new AppError(400, "SELF_MESSAGE_NOT_ALLOWED", "Cannot message yourself");
+  }
   if (!(await userDao.existsById(input.recipientId))) {
     throw new AppError(404, "RECIPIENT_NOT_FOUND", "Recipient not found");
   }
@@ -45,7 +48,7 @@ export async function createMessage(senderId: string, input: SendMessageInput) {
 }
 
 /**
- * Gets one page of pending messages and whether another page remains.
+ * Gets up to 100 pending messages and indicates whether more remain.
  */
 export async function getPending(userId: string) {
   const rows = await messageDao.findUndelivered(userId, PAGE + 1);
@@ -72,8 +75,38 @@ export async function getReceipts(userId: string): Promise<DeliveredReceipt[]> {
 }
 
 /**
- * Marks a message delivered only when the supplied user is its recipient.
+ * Marks a message delivered only for its recipient; returns `null` if it cannot be updated.
  */
 export function markReceived(messageId: string, userId: string) {
   return messageDao.markDelivered(messageId, userId);
+}
+
+/** Lists conversations with peer profile, latest message, and pending count. */
+export async function getConversations(userId: string) {
+  const rows = await messageDao.findConversations(userId);
+  return rows.map((c) => ({
+    peer: {
+      id: c.peer.id.toString(),
+      name: c.peer.name,
+      image: c.peer.image ?? null,
+    },
+    lastMessage: {
+      id: c.lastMessage.id.toString(),
+      body: c.lastMessage.body,
+      senderId: c.lastMessage.senderId.toString(),
+      createdAt: c.lastMessage.createdAt.toISOString(),
+    },
+    pendingCount: c.pendingCount,
+  }));
+}
+
+/** Loads a page of conversation history between a user and a peer. */
+export async function getHistory(
+  userId: string,
+  peerId: string,
+  before?: string,
+  limit?: number,
+) {
+  const rows = await messageDao.findHistory(userId, peerId, before, limit);
+  return rows.map(toDto);
 }

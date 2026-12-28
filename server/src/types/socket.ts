@@ -41,6 +41,7 @@ export type SyncAck =
     }
   | Fail;
 
+/** Client-to-server socket events and their optional acknowledgement callbacks. */
 export interface ClientEvents {
   "message:send": (payload: unknown, ack?: (res: SendAck) => void) => void;
   "message:received": (
@@ -50,6 +51,7 @@ export interface ClientEvents {
   "message:sync": (ack?: (res: SyncAck) => void) => void;
 }
 
+/** Server-to-client events emitted for new messages and delivery receipts. */
 export interface ServerEvents {
   "message:new": (message: MessageDto) => void;
   "message:delivered": (receipt: DeliveredReceipt) => void;

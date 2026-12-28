@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler } from "express";
 import mongoose from "mongoose";
+import * as z from "zod";
 import { AppError } from "../utils/AppError.js";
 import { sendError } from "../utils/apiResponse.js";
 
@@ -18,6 +19,20 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
 
   if (err instanceof SyntaxError && "body" in err) {
     sendError(res, 400, "VALIDATION_ERROR", "Malformed JSON request body", []);
+    return;
+  }
+
+  if (err instanceof z.ZodError) {
+    sendError(
+      res,
+      400,
+      "VALIDATION_ERROR",
+      "Please check the request values",
+      err.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      })),
+    );
     return;
   }
 

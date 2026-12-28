@@ -19,6 +19,8 @@ interface Env {
   nodeEnv: string;
   port: number;
   mongoUri: string;
+  betterAuthUrl: string;
+  betterAuthSecret: string;
   brevoKey: string;
   brevoFromEmail: string;
   brevoFromName: string;
@@ -28,6 +30,8 @@ const env: Readonly<Env> = {
   nodeEnv: requireEnv("NODE_ENV"),
   port: parseInt(requireEnv("PORT")) || 3000,
   mongoUri: requireEnv("MONGO_URI"),
+  betterAuthUrl: requireEnv("BETTER_AUTH_URL"),
+  betterAuthSecret: requireEnv("BETTER_AUTH_SECRET"),
   brevoKey: requireEnv("BREVO_KEY"),
   brevoFromEmail: requireEnv("BREVO_FROM_EMAIL"),
   brevoFromName: process.env.BREVO_FROM_NAME ?? "SWOOP",

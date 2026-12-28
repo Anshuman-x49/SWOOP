@@ -15,6 +15,7 @@ interface NewMessage {
   body: string;
 }
 
+/** Persistence queries and updates for messages and conversations. */
 class MessageDao {
   /** Creates a message once or returns the existing row for an identical retry. */
   async upsert({ senderId, recipientId, clientMessageId, body }: NewMessage) {

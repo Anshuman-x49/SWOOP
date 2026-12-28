@@ -1,7 +1,7 @@
 import { Server as HttpServer } from "node:http";
 import type { AppServer } from "../types/socket.js";
 import { Server } from "socket.io";
-import { socketAuth } from "./auth.socket.js";
+import { getSocketSession, socketAuth } from "./auth.socket.js";
 import { messageHandler } from "./message.socket.js";
 
 /**
@@ -15,6 +15,22 @@ export function initSocket(httpServer: HttpServer) {
   io.use(socketAuth);
 
   io.on("connection", (socket) => {
+    // Handshake auth runs once; re-check before every event so sign-out revokes access.
+    socket.use(async (_packet, next) => {
+      try {
+        const session = await getSocketSession(socket);
+        if (!session) {
+          socket.disconnect(true);
+          return;
+        }
+        socket.data.user = session.user;
+        next();
+      } catch (error) {
+        console.error("Socket session check failed : ", error);
+        socket.disconnect(true);
+      }
+    });
+
     const { id: userId } = socket.data.user;
     socket.join(`user:${userId}`);
     messageHandler(socket);
