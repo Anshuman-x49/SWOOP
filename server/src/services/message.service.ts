@@ -1,8 +1,23 @@
-import mongoose from "mongoose";
-import { db } from "../config/db.js";
 import type { SendMessageInput } from "../schemas/message.schema.js";
 import { AppError } from "../utils/AppError.js";
-import { messageModel } from "../models/message.model.js";
+import { messageDao } from "../dao/message.dao.js";
+import type { MessageDto } from "../types/socket.js";
+import { userDao } from "../dao/user.dao.js";
+
+const PAGE =100
+
+type StoredMessage = Awaited<ReturnType<typeof messageDao.findUndelivered>>[number];
+
+export function toDto(m: StoredMessage): MessageDto {
+  return {
+    messageId: m._id.toString(),
+    clientMessageId: m.clientMessageId,
+    senderId: m.senderId.toString(),
+    recipientId: m.recipientId.toString(),
+    body: m.body,
+    createdAt: m.createdAt.toISOString(),
+  };
+}
 
 /**
  * Validates the recipient and creates a message with client-side retry semantics.
@@ -13,36 +28,24 @@ import { messageModel } from "../models/message.model.js";
  * @throws {AppError} When the recipient does not exist.
  */
 export async function createMessage(senderId: string, input: SendMessageInput) {
-  const { recipientId, clientMessageId, body } = input;
-
-  const recipient = await db
-    .collection("user")
-    .findOne({ _id: new mongoose.Types.ObjectId(recipientId) });
-
-  if (!recipient) {
-    throw new AppError(404, "RECIPIENT_NOT_FOUND", "recipient not found");
+  if (!(await userDao.existsById(input.recipientId))) {
+    throw new AppError(404, "RECIPIENT_NOT_FOUND", "Recipient not found");
   }
-
-  const filter = { senderId, clientMessageId };
+  const data = { senderId, ...input };
   try {
-    /** Insert the first time, return the existing row on a retry */
-    return await messageModel
-      .findOneAndUpdate(
-        filter,
-        { $setOnInsert: { recipientId, body } },
-        { upsert: true, returnDocument: "after" },
-      )
-      .orFail();
+    return await messageDao.upsert(data);
   } catch (error) {
-    // Concurrent retries can race the upsert and hit the unique index.
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === 11000
-    ) {
-      return messageModel.findOne(filter).orFail();
-    }
+    // Concurrent retries can race the upsert. The second try finds the row.
+    if ((error as { code?: number }).code === 11000) return messageDao.upsert(data);
     throw error;
   }
+}
+
+export async function getPending(userId: string) {
+  const rows = await messageDao.findUndelivered(userId, PAGE);
+  return { messages: rows.map(toDto), hasMore: rows.length === PAGE };
+}
+
+export function markReceived(messageId: string, userId: string) {
+  return messageDao.markDelivered(messageId, userId);
 }
