@@ -12,6 +12,7 @@ import {
 import type { AppSocket } from "../types/socket.js";
 import { AppError } from "../utils/AppError.js";
 
+/** Maps application and unexpected errors to stable socket acknowledgement codes. */
 function failure(event: string, error: unknown) {
   if (error instanceof AppError)
     return { ok: false as const, code: error.code };

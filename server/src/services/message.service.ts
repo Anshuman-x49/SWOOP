@@ -8,6 +8,9 @@ const PAGE = 100;
 
 type StoredMessage = Awaited<ReturnType<typeof messageDao.findUndelivered>>[number];
 
+/**
+ * Converts a persisted message document to the socket-safe public shape.
+ */
 export function toDto(m: StoredMessage): MessageDto {
   return {
     messageId: m._id.toString(),
@@ -41,12 +44,18 @@ export async function createMessage(senderId: string, input: SendMessageInput) {
   }
 }
 
+/**
+ * Gets one page of pending messages and whether another page remains.
+ */
 export async function getPending(userId: string) {
   const rows = await messageDao.findUndelivered(userId, PAGE + 1);
   const hasMore = rows.length > PAGE;
   return { messages: rows.slice(0, PAGE).map(toDto), hasMore };
 }
 
+/**
+ * Gets delivery receipts generated for messages sent by the socket user.
+ */
 export async function getReceipts(userId: string): Promise<DeliveredReceipt[]> {
   const rows = await messageDao.findDeliveredReceipts(userId, PAGE);
   return rows.flatMap((r) =>
@@ -62,6 +71,9 @@ export async function getReceipts(userId: string): Promise<DeliveredReceipt[]> {
   );
 }
 
+/**
+ * Marks a message delivered only when the supplied user is its recipient.
+ */
 export function markReceived(messageId: string, userId: string) {
   return messageDao.markDelivered(messageId, userId);
 }

@@ -36,6 +36,7 @@ class MessageDao {
     return { message: result.value, created };
   }
 
+  /** Finds messages waiting for delivery to a recipient, oldest first. */
   findUndelivered(recipientId: string, limit = 100) {
     return messageModel
       .find({ recipientId, deliveredAt: null })
@@ -55,6 +56,7 @@ class MessageDao {
       .lean();
   }
 
+  /** Marks an undelivered message as received by its intended recipient. */
   markDelivered(messageId: string, recipientId: string) {
     return messageModel.findOneAndUpdate(
         {_id: messageId, recipientId, deliveredAt: null},
@@ -63,6 +65,7 @@ class MessageDao {
     ).lean();
   }
 
+  /** Finds a page of conversation history before an optional message cursor. */
   findHistory(userId: string, peerId: string, before?: string, limit = 30) {
     if (!isObjectId(peerId)) {
       throw new AppError(400, "VALIDATION_ERROR", "Invalid user id");
@@ -84,7 +87,7 @@ class MessageDao {
       .lean();
   }
 
-  // Chat list: latest message per person, plus undelivered count.
+  /** Builds the conversation list with the latest message and undelivered count per peer. */
   findConversations(userId: string, limit = 30) {
     const me = toId(userId); // aggregate() does not cast strings for you
     const pipeline: PipelineStage[] = [

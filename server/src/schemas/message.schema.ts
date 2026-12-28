@@ -17,6 +17,7 @@ export const sendMessageSchema = z.object({
 
 export type SendMessageInput = z.infer<typeof sendMessageSchema>;
 
+/** Validates a delivered-message acknowledgement payload. */
 export const receivedSchema = z.object({
   messageId: z
     .string()

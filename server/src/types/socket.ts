@@ -1,6 +1,7 @@
 import type { Server, Socket } from "socket.io";
 import type { auth } from "../lib/auth.js";
 
+/** Wire representation of a chat message sent to a socket client. */
 export interface MessageDto {
   messageId: string;
   clientMessageId: string;
@@ -15,6 +16,7 @@ export interface SocketData {
   user: typeof auth.$Infer.Session.user;
 }
 
+/** Delivery metadata replayed to a sender after reconnecting. */
 export interface DeliveredReceipt {
   messageId: string;
   clientMessageId: string;
@@ -22,9 +24,14 @@ export interface DeliveredReceipt {
 }
 
 type Fail = { ok: false; code: string };
+
 /** Result acknowledged after handling a socket message event. */
 export type SendAck = { ok: true; messageId: string; createdAt: string } | Fail;
+
+/** Result acknowledged after marking a message received. */
 export type ReceivedAck = { ok: true } | Fail;
+
+/** Result returned by a socket sync request. */
 export type SyncAck =
   | {
       ok: true;
