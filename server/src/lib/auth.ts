@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { expo } from "@better-auth/expo";
 import { APIError } from "better-auth/api";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { emailOTP } from "better-auth/plugins";
@@ -35,6 +36,7 @@ export const auth = betterAuth({
     },
   },
   plugins: [
+    expo(),
     emailOTP({
       storeOTP: "hashed",
       async sendVerificationOTP({ email, otp }) {

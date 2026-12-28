@@ -19,6 +19,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@better-auth/expo": "^1.7.32",
     "@better-auth/infra": "^0.4.36",
     "@better-auth/mongo-adapter": "^1.7.30",
     "@types/express": "^5.0.6",
@@ -30,6 +31,7 @@
     "helmet": "^9.0.0",
     "mongoose": "^9.13.6",
     "morgan": "^1.12.1",
+    "socket.io": "^4.8.4",
     "zod": "^4.6.7"
   }
 }
