@@ -15,12 +15,23 @@ export interface SocketData {
   user: typeof auth.$Infer.Session.user;
 }
 
+export interface DeliveredReceipt {
+  messageId: string;
+  clientMessageId: string;
+  deliveredAt: string;
+}
+
 type Fail = { ok: false; code: string };
 /** Result acknowledged after handling a socket message event. */
 export type SendAck = { ok: true; messageId: string; createdAt: string } | Fail;
 export type ReceivedAck = { ok: true } | Fail;
 export type SyncAck =
-  | { ok: true; messages: MessageDto[]; hasMore: boolean }
+  | {
+      ok: true;
+      messages: MessageDto[];
+      hasMore: boolean;
+      receipts: DeliveredReceipt[];
+    }
   | Fail;
 
 export interface ClientEvents {
@@ -34,11 +45,7 @@ export interface ClientEvents {
 
 export interface ServerEvents {
   "message:new": (message: MessageDto) => void;
-  "message:delivered": (receipt: {
-    messageId: string;
-    clientMessageId: string;
-    deliveredAt: string;
-  }) => void;
+  "message:delivered": (receipt: DeliveredReceipt) => void;
 }
 
 type NoEvent = Record<string, never>;

@@ -34,14 +34,9 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
     "code" in err &&
     err.code === 11000
   ) {
-    sendError(
-      res,
-      409,
-      "EMAIL_TAKEN",
-      "A record with that value already exists",
-      [],
-    );
+    sendError(res, 409, "CONFLICT", "A record with that value already exists", []);
     return;
   }
+  console.error(err);
   sendError(res, 500, "INTERNAL_SERVER_ERROR", "Internal server error", []);
 };

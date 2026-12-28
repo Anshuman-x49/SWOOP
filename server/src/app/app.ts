@@ -6,6 +6,9 @@ import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 import { auth } from "../lib/auth.js";
 import { errorHandler } from "../middleware/error.middleware.js";
 import { notFoundHandler } from "../middleware/notFound.middleware.js";
+import { AppError } from "../utils/AppError.js";
+import { sendSuccess } from "../utils/apiResponse.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 
 /** Express application with security, auth, session, and error middleware. */
 const app: Application = express();
@@ -19,13 +22,16 @@ app.all("/api/auth/*splat", toNodeHandler(auth));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.get("/api/me", async (req, res) => {
-  const session = await auth.api.getSession({
-    headers: fromNodeHeaders(req.headers),
-  });
-  if (!session) return res.status(401).json({ error: "Unauthorized" });
-  res.json(session.user);
-});
+app.get(
+  "/api/me",
+  asyncHandler(async (req, res) => {
+    const session = await auth.api.getSession({
+      headers: fromNodeHeaders(req.headers),
+    });
+    if (!session) throw new AppError(401, "UNAUTHORIZED", "Unauthorized");
+    sendSuccess(res, 200, "OK", session.user);
+  }),
+);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

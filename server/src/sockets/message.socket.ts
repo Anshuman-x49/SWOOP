@@ -5,6 +5,7 @@ import {
 import {
   createMessage,
   getPending,
+  getReceipts,
   markReceived,
   toDto,
 } from "../services/message.service.js";
@@ -25,25 +26,25 @@ export function messageHandler(socket: AppSocket) {
   const userId = socket.data.user.id;
 
   socket.on("message:send", async (payload, ack) => {
-    if (typeof ack !== "function") return;
     const parsed = sendMessageSchema.safeParse(payload);
-    if (!parsed.success) return ack({ ok: false, code: "VALIDATION_ERROR" });
+    if (!parsed.success)
+      return ack?.({ ok: false, code: "VALIDATION_ERROR" });
 
     try {
-      const message = await createMessage(userId, parsed.data);
-      ack({
+      const { message, created } = await createMessage(userId, parsed.data);
+      ack?.({
         ok: true,
         messageId: message.id,
         createdAt: message.createdAt.toISOString(),
       });
       // Saved first, then pushed. An offline user's room is just empty.
-      if (!message.deliveredAt) {
+      if (created && !message.deliveredAt) {
         socket
           .to(`user:${message.recipientId.toString()}`)
           .emit("message:new", toDto(message));
       }
     } catch (error) {
-      ack(failure("message:send", error));
+      ack?.(failure("message:send", error));
     }
   });
 
@@ -72,7 +73,11 @@ export function messageHandler(socket: AppSocket) {
   socket.on("message:sync", async (ack) => {
     if (typeof ack !== "function") return;
     try {
-      ack({ ok: true, ...(await getPending(userId)) });
+      const [pending, receipts] = await Promise.all([
+        getPending(userId),
+        getReceipts(userId),
+      ]);
+      ack({ ok: true, ...pending, receipts });
     } catch (error) {
       ack(failure("message:sync", error));
     }

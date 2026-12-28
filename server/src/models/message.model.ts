@@ -37,5 +37,8 @@ messageSchema.index({ senderId: 1, clientMessageId: 1 }, { unique: true });
 /** For "what have I not received yet?" */
 messageSchema.index({ recipientId: 1, deliveredAt: 1, _id: 1 });
 
+/** For replaying delivery receipts when the sender reconnects. */
+messageSchema.index({ senderId: 1, deliveredAt: 1 });
+
 export type Message = InferSchemaType<typeof messageSchema>;
 export const messageModel = mongoose.model("Message", messageSchema);

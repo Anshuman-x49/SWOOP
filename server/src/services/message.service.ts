@@ -1,10 +1,10 @@
 import type { SendMessageInput } from "../schemas/message.schema.js";
 import { AppError } from "../utils/AppError.js";
 import { messageDao } from "../dao/message.dao.js";
-import type { MessageDto } from "../types/socket.js";
+import type { DeliveredReceipt, MessageDto } from "../types/socket.js";
 import { userDao } from "../dao/user.dao.js";
 
-const PAGE =100
+const PAGE = 100;
 
 type StoredMessage = Awaited<ReturnType<typeof messageDao.findUndelivered>>[number];
 
@@ -42,8 +42,24 @@ export async function createMessage(senderId: string, input: SendMessageInput) {
 }
 
 export async function getPending(userId: string) {
-  const rows = await messageDao.findUndelivered(userId, PAGE);
-  return { messages: rows.map(toDto), hasMore: rows.length === PAGE };
+  const rows = await messageDao.findUndelivered(userId, PAGE + 1);
+  const hasMore = rows.length > PAGE;
+  return { messages: rows.slice(0, PAGE).map(toDto), hasMore };
+}
+
+export async function getReceipts(userId: string): Promise<DeliveredReceipt[]> {
+  const rows = await messageDao.findDeliveredReceipts(userId, PAGE);
+  return rows.flatMap((r) =>
+    r.deliveredAt
+      ? [
+          {
+            messageId: r._id.toString(),
+            clientMessageId: r.clientMessageId,
+            deliveredAt: r.deliveredAt.toISOString(),
+          },
+        ]
+      : [],
+  );
 }
 
 export function markReceived(messageId: string, userId: string) {

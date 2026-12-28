@@ -1,7 +1,11 @@
 import mongoose, { type PipelineStage } from "mongoose";
 import { messageModel } from "../models/message.model.js";
+import { AppError } from "../utils/AppError.js";
 
 const toId = (id: string) => new mongoose.Types.ObjectId(id);
+const isObjectId = (id: string) =>
+  mongoose.isValidObjectId(id) &&
+  new mongoose.Types.ObjectId(id).toString() === id;
 
 /** Fields required to create or retry an outgoing message. */
 interface NewMessage {
@@ -13,14 +17,23 @@ interface NewMessage {
 
 class MessageDao {
   /** Creates a message once or returns the existing row for an identical retry. */
-  upsert({ senderId, recipientId, clientMessageId, body }: NewMessage) {
-    return messageModel
-      .findOneAndUpdate(
-        { senderId, clientMessageId },
-        { $setOnInsert: { recipientId, body } },
-        { upsert: true, returnDocument: "after" },
-      )
-      .orFail();
+  async upsert({ senderId, recipientId, clientMessageId, body }: NewMessage) {
+    const result = await messageModel.findOneAndUpdate(
+      { senderId, clientMessageId },
+      { $setOnInsert: { recipientId, body } },
+      {
+        upsert: true,
+        returnDocument: "after",
+        includeResultMetadata: true,
+      },
+    );
+    if (!result.value) {
+      throw new Error("Message upsert returned no document");
+    }
+    const created =
+      result.lastErrorObject?.upserted != null ||
+      result.lastErrorObject?.updatedExisting === false;
+    return { message: result.value, created };
   }
 
   findUndelivered(recipientId: string, limit = 100) {
@@ -28,6 +41,17 @@ class MessageDao {
       .find({ recipientId, deliveredAt: null })
       .sort({ _id: 1 })
       .limit(limit)
+      .lean();
+  }
+
+  /** Latest delivery receipts for a sender reconnecting after being offline. */
+  findDeliveredReceipts(senderId: string, limit = 100) {
+    // shortcut: only the latest 100 receipts replay, add cursor paging if older receipts must sync.
+    return messageModel
+      .find({ senderId, deliveredAt: { $ne: null } })
+      .sort({ deliveredAt: -1 })
+      .limit(limit)
+      .select({ _id: 1, clientMessageId: 1, deliveredAt: 1 })
       .lean();
   }
 
@@ -40,15 +64,23 @@ class MessageDao {
   }
 
   findHistory(userId: string, peerId: string, before?: string, limit = 30) {
-    return messageModel.find({
-      $or: [
-        { senderId: userId, recipientId: peerId },
-        { senderId: peerId, recipientId: userId },
-      ],
-      ...(before && { _id: { $lt: toId(before) } }),
-    })
+    if (!isObjectId(peerId)) {
+      throw new AppError(400, "VALIDATION_ERROR", "Invalid user id");
+    }
+    if (before !== undefined && !isObjectId(before)) {
+      throw new AppError(400, "VALIDATION_ERROR", "Invalid cursor");
+    }
+    const safeLimit = Math.min(Math.max(limit, 1), 100);
+    return messageModel
+      .find({
+        $or: [
+          { senderId: userId, recipientId: peerId },
+          { senderId: peerId, recipientId: userId },
+        ],
+        ...(before ? { _id: { $lt: toId(before) } } : {}),
+      })
       .sort({ _id: -1 })
-      .limit(limit)
+      .limit(safeLimit)
       .lean();
   }
 
