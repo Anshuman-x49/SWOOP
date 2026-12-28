@@ -4,6 +4,12 @@ import { Server } from "socket.io";
 import { socketAuth } from "./auth.socket.js";
 import { messageHandler } from "./message.socket.js";
 
+/**
+ * Attaches authentication and message handlers to a Socket.IO server.
+ *
+ * @param httpServer - HTTP server used to create the Socket.IO instance.
+ * @returns The initialized Socket.IO server.
+ */
 export function initSocket(httpServer: HttpServer) {
   const io: AppServer = new Server(httpServer);
   io.use(socketAuth);

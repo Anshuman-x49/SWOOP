@@ -1,5 +1,12 @@
 import "dotenv/config";
 
+/**
+ * Reads a required environment variable or stops startup with a clear error.
+ *
+ * @param name - Environment variable name.
+ * @returns The configured value.
+ * @throws When the variable is missing or empty.
+ */
 function requireEnv(name: string): string | never {
   const value = process.env[name];
   if (!value) {

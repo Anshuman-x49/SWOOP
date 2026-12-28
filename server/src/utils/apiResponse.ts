@@ -1,6 +1,9 @@
 import type { Response } from "express";
 import type { ApiError, ApiFieldError, ApiSuccess } from "../types/api.js";
 
+/**
+ * Writes a successful JSON response with the supplied payload.
+ */
 export function sendSuccess<T>(
   res: Response,
   statusCode: number,
@@ -14,6 +17,9 @@ export function sendSuccess<T>(
   });
 }
 
+/**
+ * Writes a structured JSON error response.
+ */
 export function sendError(
   res: Response,
   statusCode: number,

@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import * as z from "zod";
 
+/** Validates a client send request before it reaches the message service. */
 export const sendMessageSchema = z.object({
   clientMessageId: z.uuid(),
   recipientId: z.string().refine(

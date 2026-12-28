@@ -7,6 +7,7 @@ import { auth } from "../lib/auth.js";
 import { errorHandler } from "../middleware/error.middleware.js";
 import { notFoundHandler } from "../middleware/notFound.middleware.js";
 
+/** Express application with security, auth, session, and error middleware. */
 const app: Application = express();
 
 app.use(helmet());

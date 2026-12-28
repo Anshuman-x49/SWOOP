@@ -4,6 +4,14 @@ import type { SendMessageInput } from "../schemas/message.schema.js";
 import { AppError } from "../utils/AppError.js";
 import { messageModel } from "../models/message.model.js";
 
+/**
+ * Validates the recipient and creates a message with client-side retry semantics.
+ *
+ * @param senderId - ID of the authenticated sender.
+ * @param input - Validated message payload.
+ * @returns The created or previously stored message.
+ * @throws {AppError} When the recipient does not exist.
+ */
 export async function createMessage(senderId: string, input: SendMessageInput) {
   const { recipientId, clientMessageId, body } = input;
 

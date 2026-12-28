@@ -7,6 +7,10 @@ import { db } from "../config/db.js";
 import { sendOtpEmail } from "../services/otp.service.js";
 import { userSchema } from "../schemas/user.schema.js";
 
+/**
+ * Shared Better Auth instance for HTTP and socket session authentication.
+ * It uses the same MongoDB connection and validates user profile writes.
+ */
 export const auth = betterAuth({
   database: mongodbAdapter(db),
   databaseHooks: {

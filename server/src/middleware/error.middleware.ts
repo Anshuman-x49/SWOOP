@@ -3,6 +3,9 @@ import mongoose from "mongoose";
 import { AppError } from "../utils/AppError.js";
 import { sendError } from "../utils/apiResponse.js";
 
+/**
+ * Converts application, validation, database, and unexpected errors into API responses.
+ */
 export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
   if (res.headersSent) {
     return next(err);

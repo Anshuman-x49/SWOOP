@@ -1,5 +1,6 @@
 import mongoose, { type InferSchemaType } from "mongoose";
 
+/** Stored fields and indexes used for chat message persistence. */
 const messageSchema = new mongoose.Schema(
   {
     senderId: {

@@ -3,6 +3,9 @@ import { createMessage } from "../services/message.service.js";
 import type { AppSocket } from "../types/socket.js";
 import { AppError } from "../utils/AppError.js";
 
+/**
+ * Registers the `message:send` event handler and acknowledgement response.
+ */
 export function messageHandler(socket: AppSocket) {
   socket.on("message:send", async (payload, ack) => {
     if (typeof ack != "function") return;
