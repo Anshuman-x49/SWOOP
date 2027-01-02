@@ -51,4 +51,7 @@ export const auth = betterAuth({
       },
     }),
   ],
+  trustedOrigins: [
+    env.frontendUrl,
+  ]
 });

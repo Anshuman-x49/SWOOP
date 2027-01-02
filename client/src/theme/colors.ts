@@ -1,0 +1,25 @@
+export const colors = {
+  background: "#F8F5EE",
+  surface: "#FFFCF7",
+  surfaceMuted: "#F2ECE1",
+  accent: "#B94C2D",
+  accentPressed: "#9E3E23",
+  accentDisabled: "#DFC3B8",
+  textPrimary: "#292722",
+  textSecondary: "#77736C",
+  textOnAccent: "#FFFFFF",
+  border: "#E9E1D6",
+  borderStrong: "#D8CEC0",
+  sentBubble: "#F5DBCE",
+  receivedBubble: "#FFFCF7",
+  online: "#369B59",
+  offline: "#A39D93",
+  pin: "#84553F",
+  error: "#B3261E",
+  errorSurface: "#FBECEB",
+  errorBorder: "#EBC5C2",
+  overlay: "rgba(41, 39, 34, 0.08)",
+  transparent: "transparent",
+} as const;
+
+export type AppColor = keyof typeof colors;

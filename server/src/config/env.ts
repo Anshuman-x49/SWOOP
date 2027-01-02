@@ -19,6 +19,7 @@ interface Env {
   nodeEnv: string;
   port: number;
   mongoUri: string;
+  frontendUrl: string;
   betterAuthUrl: string;
   betterAuthSecret: string;
   brevoKey: string;
@@ -30,6 +31,7 @@ const env: Readonly<Env> = {
   nodeEnv: requireEnv("NODE_ENV"),
   port: parseInt(requireEnv("PORT")) || 3000,
   mongoUri: requireEnv("MONGO_URI"),
+  frontendUrl: requireEnv("FRONTEND_URL"),
   betterAuthUrl: requireEnv("BETTER_AUTH_URL"),
   betterAuthSecret: requireEnv("BETTER_AUTH_SECRET"),
   brevoKey: requireEnv("BREVO_KEY"),
